@@ -1,10 +1,10 @@
-This is autoconf-archive.info, produced by makeinfo version 6.7 from
+This is autoconf-archive.info, produced by makeinfo version 6.8 from
 autoconf-archive.texi.
 
-This manual is for GNU Autoconf Archive version 2021.02.19, a collection
+This manual is for GNU Autoconf Archive version 2022.09.03, a collection
 of freely re-usable Autoconf macros.
 
-Copyright (C) 2016 Autoconf Archive Maintainers
+Copyright (C) 2022 Autoconf Archive Maintainers
 <autoconf-archive-maintainers@gnu.org>
 
 Permission is granted to copy, distribute and/or modify this document
@@ -24,10 +24,10 @@ File: autoconf-archive.info,  Node: Top,  Next: Introduction,  Up: (dir)
 GNU Autoconf Archive
 ********************
 
-This manual is for GNU Autoconf Archive version 2021.02.19, a collection
+This manual is for GNU Autoconf Archive version 2022.09.03, a collection
 of freely re-usable Autoconf macros.
 
-Copyright (C) 2016 Autoconf Archive Maintainers
+Copyright (C) 2022 Autoconf Archive Maintainers
 <autoconf-archive-maintainers@gnu.org>
 
 Permission is granted to copy, distribute and/or modify this document
@@ -213,6 +213,7 @@ File: autoconf-archive.info,  Node: The Macros,  Next: GNU Free Documentation Li
 * ax_blas::
 * ax_blas_f77_func::
 * ax_boost_asio::
+* ax_boost_atomic::
 * ax_boost_base::
 * ax_boost_chrono::
 * ax_boost_context::
@@ -220,12 +221,14 @@ File: autoconf-archive.info,  Node: The Macros,  Next: GNU Free Documentation Li
 * ax_boost_date_time::
 * ax_boost_filesystem::
 * ax_boost_iostreams::
+* ax_boost_json::
 * ax_boost_locale::
 * ax_boost_log::
 * ax_boost_log_setup::
 * ax_boost_process::
 * ax_boost_program_options::
 * ax_boost_python::
+* ax_boost_random::
 * ax_boost_regex::
 * ax_boost_serialization::
 * ax_boost_signals::
@@ -592,6 +595,7 @@ File: autoconf-archive.info,  Node: The Macros,  Next: GNU Free Documentation Li
 * ax_missing_prog::
 * ax_mpi::
 * ax_mpip::
+* ax_ms_cpprest::
 * ax_need_awk::
 * ax_normalize_path::
 * ax_not_enable_frame_pointer::
@@ -2064,7 +2068,7 @@ modified version of the Autoconf Macro, you may extend this special
 exception to the GPL to apply to your modified version as well.
 
 
-File: autoconf-archive.info,  Node: ax_boost_asio,  Next: ax_boost_base,  Prev: ax_blas_f77_func,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_boost_asio,  Next: ax_boost_atomic,  Prev: ax_blas_f77_func,  Up: The Macros
 
 ax_boost_asio
 =============
@@ -2109,7 +2113,54 @@ and this notice are preserved.  This file is offered as-is, without any
 warranty.
 
 
-File: autoconf-archive.info,  Node: ax_boost_base,  Next: ax_boost_chrono,  Prev: ax_boost_asio,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_boost_atomic,  Next: ax_boost_base,  Prev: ax_boost_asio,  Up: The Macros
+
+ax_boost_atomic
+===============
+
+Synopsis
+********
+
+     AX_BOOST_ATOMIC
+
+Description
+***********
+
+Test for the Atomic library from the Boost C++ libraries.  The macro
+requires a preceding call to AX_BOOST_BASE. Further documentation is
+available at <http://randspringer.de/boost/index.html>.
+
+This macro calls:
+
+       AC_SUBST(BOOST_ATOMIC_LIB)
+
+And sets:
+
+       HAVE_BOOST_ATOMIC
+
+Source Code
+***********
+
+Download the latest version of 'ax_boost_atomic.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_boost_atomic.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_boost_atomic.m4).
+
+License
+*******
+
+Copyright (C) 2008 Thomas Porschberg <thomas@randspringer.de>
+Copyright (C) 2008 Michael Tindal
+Copyright (C) 2013 Daniel Casimiro <dan.casimiro@gmail.com>
+Copyright (C) 2021 Richard Winters <kirvedx@gmail.com>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_boost_base,  Next: ax_boost_chrono,  Prev: ax_boost_atomic,  Up: The Macros
 
 ax_boost_base
 =============
@@ -2125,9 +2176,9 @@ Description
 Test for the Boost C++ libraries of a particular version (or newer)
 
 If no path to the installed boost library is given the macro searchs
-under /usr, /usr/local, /opt and /opt/local and evaluates the
-$BOOST_ROOT environment variable.  Further documentation is available at
-<http://randspringer.de/boost/index.html>.
+under /usr, /usr/local, /opt, /opt/local and /opt/homebrew and evaluates
+the $BOOST_ROOT environment variable.  Further documentation is
+available at <http://randspringer.de/boost/index.html>.
 
 This macro calls:
 
@@ -2384,7 +2435,7 @@ and this notice are preserved.  This file is offered as-is, without any
 warranty.
 
 
-File: autoconf-archive.info,  Node: ax_boost_iostreams,  Next: ax_boost_locale,  Prev: ax_boost_filesystem,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_boost_iostreams,  Next: ax_boost_json,  Prev: ax_boost_filesystem,  Up: The Macros
 
 ax_boost_iostreams
 ==================
@@ -2428,7 +2479,55 @@ and this notice are preserved.  This file is offered as-is, without any
 warranty.
 
 
-File: autoconf-archive.info,  Node: ax_boost_locale,  Next: ax_boost_log,  Prev: ax_boost_iostreams,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_boost_json,  Next: ax_boost_locale,  Prev: ax_boost_iostreams,  Up: The Macros
+
+ax_boost_json
+=============
+
+Synopsis
+********
+
+     AX_BOOST_JSON
+
+Description
+***********
+
+Test for the JSON library from the Boost C++ libraries.  The macro
+requires a preceding call to AX_BOOST_BASE. Further documentation is
+available at <http://randspringer.de/boost/index.html>.
+
+This macro calls:
+
+       AC_SUBST(BOOST_JSON_LIB)
+
+And sets:
+
+       HAVE_BOOST_JSON
+
+Source Code
+***********
+
+Download the latest version of 'ax_boost_json.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_boost_json.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_boost_json.m4).
+
+License
+*******
+
+Copyright (C) 2008 Thomas Porschberg <thomas@randspringer.de>
+Copyright (C) 2008 Michael Tindal
+Copyright (C) 2013 Daniel Casimiro <dan.casimiro@gmail.com>
+Copyright (C) 2021 Richard Winters <kirvedx@gmail.com>
+Copyright (C) 2022 Luke Mewburn <Luke@Mewburn.net>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_boost_locale,  Next: ax_boost_log,  Prev: ax_boost_json,  Up: The Macros
 
 ax_boost_locale
 ===============
@@ -2654,7 +2753,7 @@ and this notice are preserved.  This file is offered as-is, without any
 warranty.
 
 
-File: autoconf-archive.info,  Node: ax_boost_python,  Next: ax_boost_regex,  Prev: ax_boost_program_options,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_boost_python,  Next: ax_boost_random,  Prev: ax_boost_program_options,  Up: The Macros
 
 ax_boost_python
 ===============
@@ -2722,7 +2821,54 @@ modified version of the Autoconf Macro, you may extend this special
 exception to the GPL to apply to your modified version as well.
 
 
-File: autoconf-archive.info,  Node: ax_boost_regex,  Next: ax_boost_serialization,  Prev: ax_boost_python,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_boost_random,  Next: ax_boost_regex,  Prev: ax_boost_python,  Up: The Macros
+
+ax_boost_random
+===============
+
+Synopsis
+********
+
+     AX_BOOST_RANDOM
+
+Description
+***********
+
+Test for the Random library from the Boost C++ libraries.  The macro
+requires a preceding call to AX_BOOST_BASE. Further documentation is
+available at <http://randspringer.de/boost/index.html>.
+
+This macro calls:
+
+       AC_SUBST(BOOST_RANDOM_LIB)
+
+And sets:
+
+       HAVE_BOOST_RANDOM
+
+Source Code
+***********
+
+Download the latest version of 'ax_boost_random.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_boost_random.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_boost_random.m4).
+
+License
+*******
+
+Copyright (C) 2008 Thomas Porschberg <thomas@randspringer.de>
+Copyright (C) 2008 Michael Tindal
+Copyright (C) 2013 Daniel Casimiro <dan.casimiro@gmail.com>
+Copyright (C) 2021 Richard Winters <kirvedx@gmail.com>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_boost_regex,  Next: ax_boost_serialization,  Prev: ax_boost_random,  Up: The Macros
 
 ax_boost_regex
 ==============
@@ -3852,6 +3998,9 @@ Description
 ***********
 
 Find a build-time compiler.  Sets CC_FOR_BUILD and EXEEXT_FOR_BUILD.
+
+AX_CC_FOR_BUILD is deprecated; it expands into AX_PROG_CC_FOR_BUILD
+which renames EXEEXT_FOR_BUILD to BUILD_EXEEXT.
 
 Source Code
 ***********
@@ -8968,117 +9117,3 @@ Copying and distribution of this file, with or without modification, are
 permitted in any medium without royalty provided the copyright notice
 and this notice are preserved.  This file is offered as-is, without any
 warranty.
-
-
-File: autoconf-archive.info,  Node: ax_check_preproc_flag,  Next: ax_check_rqrd_class,  Prev: ax_check_postgres_db,  Up: The Macros
-
-ax_check_preproc_flag
-=====================
-
-Synopsis
-********
-
-     AX_CHECK_PREPROC_FLAG(FLAG, [ACTION-SUCCESS], [ACTION-FAILURE], [EXTRA-FLAGS], [INPUT])
-
-Description
-***********
-
-Check whether the given FLAG works with the current language's
-preprocessor or gives an error.  (Warnings, however, are ignored)
-
-ACTION-SUCCESS/ACTION-FAILURE are shell commands to execute on
-success/failure.
-
-If EXTRA-FLAGS is defined, it is added to the preprocessor's default
-flags when the check is done.  The check is thus made with the flags:
-"CPPFLAGS EXTRA-FLAGS FLAG". This can for example be used to force the
-preprocessor to issue an error when a bad flag is given.
-
-INPUT gives an alternative input source to AC_PREPROC_IFELSE.
-
-NOTE: Implementation based on AX_CFLAGS_GCC_OPTION. Please keep this
-macro in sync with AX_CHECK_{COMPILE,LINK}_FLAG.
-
-Source Code
-***********
-
-Download the latest version of 'ax_check_preproc_flag.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_check_preproc_flag.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_check_preproc_flag.m4).
-
-License
-*******
-
-Copyright (C) 2008 Guido U. Draheim <guidod@gmx.de>
-Copyright (C) 2011 Maarten Bosmans <mkbosmans@gmail.com>
-
-Copying and distribution of this file, with or without modification, are
-permitted in any medium without royalty provided the copyright notice
-and this notice are preserved.  This file is offered as-is, without any
-warranty.
-
-
-File: autoconf-archive.info,  Node: ax_check_rqrd_class,  Next: ax_check_sign,  Prev: ax_check_preproc_flag,  Up: The Macros
-
-ax_check_rqrd_class
-===================
-
-Synopsis
-********
-
-     AX_CHECK_RQRD_CLASS
-
-Description
-***********
-
-AX_CHECK_RQRD_CLASS tests the existence of a given Java class, either in
-a jar or in a '.class' file and fails if it doesn't exist.  Its success
-or failure can depend on a proper setting of the CLASSPATH env.
-variable.
-
-Note: This is part of the set of autoconf M4 macros for Java programs.
-It is VERY IMPORTANT that you download the whole set, some macros depend
-on other.  Unfortunately, the autoconf archive does not support the
-concept of set of macros, so I had to break it for submission.  The
-general documentation, as well as the sample configure.in, is included
-in the AX_PROG_JAVA macro.
-
-Source Code
-***********
-
-Download the latest version of 'ax_check_rqrd_class.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_check_rqrd_class.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_check_rqrd_class.m4).
-
-License
-*******
-
-Copyright (C) 2008 Stephane Bortzmeyer <bortzmeyer@pasteur.fr>
-
-This program is free software; you can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the
-Free Software Foundation; either version 2 of the License, or (at your
-option) any later version.
-
-This program is distributed in the hope that it will be useful, but
-WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
-Public License for more details.
-
-You should have received a copy of the GNU General Public License along
-with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-As a special exception, the respective Autoconf Macro's copyright owner
-gives unlimited permission to copy, distribute and modify the configure
-scripts that are the output of Autoconf when processing the Macro.  You
-need not follow the terms of the GNU General Public License when using
-or distributing such scripts, even though portions of the text of the
-Macro appear in them.  The GNU General Public License (GPL) does govern
-all other use of the material that constitutes the Autoconf Macro.
-
-This special exception to the GPL applies to versions of the Autoconf
-Macro released by the Autoconf Archive.  When you make and distribute a
-modified version of the Autoconf Macro, you may extend this special
-exception to the GPL to apply to your modified version as well.

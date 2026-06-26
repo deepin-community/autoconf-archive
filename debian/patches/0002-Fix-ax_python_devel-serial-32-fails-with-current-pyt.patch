@@ -1,0 +1,44 @@
+From f6e5613e23e5af1894435ec7f73cb357e3df8bed Mon Sep 17 00:00:00 2001
+From: Jerome Benoit <calculus@rezozer.net>
+Date: Fri, 18 Nov 2022 10:26:40 +0000
+Subject: Fix ax_python_devel serial 32 fails with current python3
+
+The faulty code was introduce in commit df89f6cdaade38f3c1c9987be0c5a57c96fc1730
+https://github.com/autoconf-archive/autoconf-archive/commit/df89f6cdaade38f3c1c9987be0c5a57c96fc1730
+
+The current code tuple(sys.version_info) gives the 5-tuple (3, 10, 7, 'final', 0) while
+the former code sys.version.split()[0] would give the 3-tuple (3, 10, 7).
+So, at first glance, the current code tuple(sys.version_info) should be replaced by
+tuple(sys.version_info)[:3].
+
+A patch that applied to the current ax_python_devel serial 32 is attached.
+
+forwarded: https://github.com/autoconf-archive/autoconf-archive/pull/267
+bug: https://github.com/autoconf-archive/autoconf-archive/pull/267
+bug-debian: https://bugs.debian.org/1020747
+---
+ m4/ax_python_devel.m4 | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/m4/ax_python_devel.m4 b/m4/ax_python_devel.m4
+index 780584e..0451cd4 100644
+--- a/m4/ax_python_devel.m4
++++ b/m4/ax_python_devel.m4
+@@ -67,7 +67,7 @@
+ #   modified version of the Autoconf Macro, you may extend this special
+ #   exception to the GPL to apply to your modified version as well.
+ 
+-#serial 32
++#serial 33
+ 
+ AU_ALIAS([AC_PYTHON_DEVEL], [AX_PYTHON_DEVEL])
+ AC_DEFUN([AX_PYTHON_DEVEL],[
+@@ -125,7 +125,7 @@ class VPy:
+         return tuple(map(int, s.strip().replace("rc", ".").split(".")))
+     def __init__(self):
+         import sys
+-        self.vpy = tuple(sys.version_info)
++        self.vpy = tuple(sys.version_info)[[:3]]
+     def __eq__(self, s):
+         return self.vpy == self.vtup(s)
+     def __ne__(self, s):
