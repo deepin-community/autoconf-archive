@@ -1,10 +1,10 @@
-This is autoconf-archive.info, produced by makeinfo version 6.7 from
+This is autoconf-archive.info, produced by makeinfo version 6.8 from
 autoconf-archive.texi.
 
-This manual is for GNU Autoconf Archive version 2021.02.19, a collection
+This manual is for GNU Autoconf Archive version 2022.09.03, a collection
 of freely re-usable Autoconf macros.
 
-Copyright (C) 2016 Autoconf Archive Maintainers
+Copyright (C) 2022 Autoconf Archive Maintainers
 <autoconf-archive-maintainers@gnu.org>
 
 Permission is granted to copy, distribute and/or modify this document
@@ -18,6 +18,270 @@ START-INFO-DIR-ENTRY
 * Autoconf Archive: (autoconf-archive). A collection of re-usable Autoconf macros.
 END-INFO-DIR-ENTRY
 
+
+
+File: autoconf-archive.info,  Node: ax_gnu_autotest,  Next: ax_have_adns,  Prev: ax_generate_changelog,  Up: The Macros
+
+ax_gnu_autotest
+===============
+
+Synopsis
+********
+
+     AX_GNU_AUTOTEST([testdir = `tests'], [testsuites = `testsuite'],
+                     [atlocal-sources = `'], [gen-package = `yes'],
+                     [force = `no'])
+
+Description
+***********
+
+Sets up one or multiple GNU Autotest test suites [1].
+
+TL;DR:
+
+       * Write tests/testsuite.at as normal
+       * Add to configure.ac: AX_GNU_AUTOTEST
+       * Add to Makefile.am or Makefile.in in top_srcdir:
+         @AX_GNU_AUTOTEST_DEFAULT@
+       * autoreconf && ./configure && make check
+
+GNU Autotest is a very powerful testing framework to script executing
+binaries, observing their output and logging failures, all in the same
+portable manner as configure itself.  But the only help given the
+developer in setting up the framework is the AC_CONFIG_TESTDIR()
+command, which leaves several additional steps up to the developer
+copying examples from the manual:
+
+       * generating the "package.m4" file used in generating the "testsuite"
+       * generating the "testsuite" executable by calling autom4te
+       * adding Makefile rules to keep both "package.m4" and "testsuite"
+         current
+       * figuring out how to do all the above if the Makefile does not reside
+         in the testdir
+
+This command takes care of all of the above.  It is designed to be
+called multiple times for different testdir directories, to have
+multiple testsuites scripts per directory and to handle the optional
+"package.m4" and "atlocal" (re)generation.
+
+The various actions taken by this command happen in different phases of
+the build process:
+
+       1) During the autoconf execution, generate the testsuites and any
+          "package.m4" files. So these are already available before configure
+          ran. The reasoning for deviating from the examples in [1] is that
+          these files are distributed and must be placed in the srcdir: it
+          seems cleaner to not generate anything in srcdir during any of the
+          later phases.
+       2) During the config.status execution (following the configure
+          execution), generate "atconfig" and any "atlocal" files in the
+          buildir. The "atconfig" generation is handled by calling
+          AC_CONFIG_TESTDIR() so the developer does not have to do so
+          themselves.
+       3) During the execution of make, several additional rules and file
+          lists are made available via AC_SUBST(). The rules are intended
+          to be called where appropriate (e.g. make check can depend on
+          check-autotest) and the file lists are intended to be added
+          to the appropriate lists (i.e. to DISTCLEANFILES and EXTRA_DIST).
+
+Description of AX_GNU_AUTOTEST() arguments:
+
+       * testdir: directory-name containing the testsuites. AX_GNU_AUTOTEST()
+         must be called exactly once for each directory containing testsuites.
+         If empty, defaults to "tests".
+       * testsuites: space-separated list of words, where each word is the
+         name of a test suite script optionally followed by a colon and the
+         name of the scripts source file. If the source file is not given,
+         it defaults to the script name suffixed by ".at". So these words
+         are all equivalent: "foo", "foo:" and "foo:foo.at". If the argument
+         is empty, it defaults to "testsuite". The script filenames must not
+         contain any path, but that is allowed for the source filenames.
+       * atlocal-sources: space- or colon-separated list of filenames, which
+         are registered with AC_CONFIG_FILES() as the sources of atlocal.
+         If empty, no atlocal file is generated.
+       * gen-package: boolean ("yes" or "no") indicating whether "package.m4"
+         should be generated. If empty, defaults to "yes".
+       * force: boolean ("yes" or "no") whether to treat errors in arguments
+         as errors and abort (for "no") or whether to ignore any such errors
+         (for "yes"). If empty, defaults to "no".
+
+All filenames above must be relative.  The testdir name is interpreted
+relative to top_srcdir.  All other names are interpreted relative to the
+testdir.  The boolean values are interpreted as "yes" for any non-empty
+value except "0", "n", "no" and their mixed-case variants.
+
+Description of Makefile.am / Makefile.in substitutions:
+
+       * AX_GNU_AUTOTEST_RULES: the make rules provided here. Substitute this
+         in a separate line.
+       * AX_GNU_AUTOTEST_DCLEAN: the list of files to be added to
+         DISTCLEANFILES.
+       * AX_GNU_AUTOTEST_DIST: the list of files to be added to EXTRA_DIST.
+       * AX_GNU_AUTOTEST_DEFAULT: includes all other substitutions and uses
+         them in a "default" way.
+
+All must be used as a substitution (@...@) instead of as a variable
+($(...)  or ${...}).  These substitutions are generated multiple times,
+once for each directory where an affected Makefile may be located.  All
+substitutions start with the base as given above but may have suffixes
+for the directories.  Assuming this example in configure.ac:
+
+       AX_GNU_AUTOTEST([foo/bar])
+       AX_GNU_AUTOTEST([baz])
+
+Then the following substitutions are available (where <base> stands for
+one of the above prefixes):
+
+       * <base>         : for use in top_srcdir/Makefile
+       * <base>_foo     : for use in top_srcdir/foo/Makefile
+       * <base>_foo_bar : for use in top_srcdir/foo/bar/Makefile
+       * <base>_baz     : for use in top_srcdir/baz/Makefile
+
+The <base> substitutions cover both foo/bar and baz, so none of the
+other substitutions should be used.  Indeed, no Makefiles are needed in
+the other directories.  But if sub-directory Makefiles are used, then
+both <base>_baz and either of <base>_foo or <base>_foo_bar must be used
+in their respective Makefiles.
+
+Description of Makefile targets defined by AX_GNU_AUTOTEST_RULES*:
+
+       * check-autotest: The equivalent of check.
+       * installcheck-autotest: The equivalent of installcheck.
+       * clean-autotest: The equivalent of clean.
+
+The developer can either define the above targets as dependencies of
+their appropriate equivalent rule or of their *-local equivalent rule
+for automake or they can define a rule with a sub-make call as they
+wish.
+
+All rules are dependent on like-named rules for each sub-directory and
+for each testsuite.  Only the testsuite rules actually do any work, the
+rest are just collectors and convenience names.  Assuming this example
+in configure.ac:
+
+       AX_GNU_AUTOTEST([foo], [testsuite bar])
+       AX_GNU_AUTOTEST([baz])
+
+Then AX_GNU_AUTOTEST_RULES defines these check rules (likewise for
+installcheck and clean):
+
+       check-autotest: check-autotest-foo check-autotest-baz
+       check-autotest-foo: check-autotest-foo-testsuite check-autotest-foo-bar
+       check-autotest-baz: check-autotest-baz-testsuite
+       check-autotest-foo-testsuite  # Executes foo/testsuite -C foo
+       check-autotest-foo-bar        # Executes foo/bar -C foo
+       check-autotest-baz-testsuite  # Executes baz/testsuite -C baz
+
+And AX_GNU_AUTOTEST_RULES_baz defines these check rules:
+
+       check-autotest: check-autotest-testsuite
+       check-autotest-testsuite  # Executes testsuite (which is baz/testsuite)
+
+Note how the rule names only contain the directory and testsuite paths
+relative to the Makefile location.  Also note how each testsuite is
+executed in its respective testdir.
+
+In addition to the above, AX_GNU_AUTOTEST_RULES* also contains the rules
+to keep the testsuites, "package.m4" and "atconfig" updated.  The
+matching rules to keep "atlocal" updated are generated by automake if
+that is used or are the responsibility of the developer.
+
+All testsuite executions (except for clean) use variables
+AX_GNU_AUTOTEST_FLAGS, AX_GNU_AUTOTEST_CHECK_FLAGS,
+AX_GNU_AUTOTEST_INSTALLCHECK_FLAGS and more path-and-script-specific
+variants for additional command line options.  These variables can be
+defined by the developer to pass options to the testsuite.  In the
+example above, the rule check-autotest-foo-bar would look like this:
+
+       check-autotest-foo-bar:
+           foo/bar -C foo $(AX_GNU_AUTOTEST_FLAGS)               \
+                          $(AX_GNU_AUTOTEST_CHECK_FLAGS)         \
+                          $(AX_GNU_AUTOTEST_FLAGS_foo)           \
+                          $(AX_GNU_AUTOTEST_CHECK_FLAGS_foo)     \
+                          $(AX_GNU_AUTOTEST_FLAGS_foo_bar)       \
+                          $(AX_GNU_AUTOTEST_CHECK_FLAGS_foo_bar)
+
+Description of Makefile file lists:
+
+These lists are intended to be added to DISTCLEANFILES and EXTRA_DIST.
+The *_DCLEAN list contains all "atconfig" files and the *_DIST list
+contains all testsuites and "package.m4" files.  The lists are again
+generated per directory: so AX_GNU_AUTOTEST_DCLEAN contains all
+"atconfig" files while e.g.  AX_GNU_AUTOTEST_DIST_foo contains only
+files below the "foo" directory.  These file lists are prevented from
+becoming Makefile variables by calling AM_SUBST_NOTMAKE(): that way,
+only the single version used by the Makefile is substituted, not all
+lists for all other paths as well.  So use either like this:
+
+       DISTCLEANFILES = @AX_GNU_AUTOTEST_DCLEAN@
+       EXTRA_DIST = @AX_GNU_AUTOTEST_DIST_foo@
+
+Or like this:
+
+       AX_GNU_AUTOTEST_DCLEAN_foo = @AX_GNU_AUTOTEST_DCLEAN_foo@
+       AX_GNU_AUTOTEST_DIST_foo = @AX_GNU_AUTOTEST_DIST_foo@
+       DISTCLEANFILES = ${AX_GNU_AUTOTEST_DCLEAN_foo}
+       EXTRA_DIST = ${AX_GNU_AUTOTEST_DIST_foo}
+
+Description of shorthand default Makefile contents defined by
+AX_GNU_AUTOTEST_DEFAULT*:
+
+This shorthand defines the appropriate rules, adds the file lists to the
+proper variables and makes the new targets dependencies of the standard
+"check", "installcheck" and "clean" targets.  AX_GNU_AUTOTEST_DEFAULT is
+for example equivalent to:
+
+       @AX_GNU_AUTOTEST_RULES@
+       check: check-autotest
+       installcheck: installcheck-autotest
+       clean: clean-autotest
+       distclean: distclean-autotest
+       distclean-autotest: clean-autotest
+           -rm -f @AX_GNU_AUTOTEST_DCLEAN@
+       .PHONY: distclean-autotest
+       EXTRA_DIST += @AX_GNU_AUTOTEST_DIST@
+
+Note that this is copied verbatim into the Makefile (after expansion of
+the contained @...@ substitutions): it does not shadow the default
+targets as would happen if the same lines were written in a Makefile.am
+file.  And also note the use of the += operator: this will not be
+compatible with all versions of Make.  Finally, the DISTCLEANFILES list
+is not used because automake only uses that list if it saw the variable
+in the Makefile.am file: in a substitution, it gets ignored unless the
+user already used the list.
+
+Alternative standard GNU test suites not supported here:
+
+       * Automake test suites configured by the TESTS variable [2]
+       * DejaGnu test suites [3,4]
+
+[1]:
+<https://www.gnu.org/software/autoconf/manual/html_node/Using-Autotest.html>
+
+[2]: <https://www.gnu.org/software/automake/manual/html_node/Tests.html>
+
+[3]: <https://www.gnu.org/software/dejagnu/>
+
+[4]:
+<https://www.gnu.org/software/automake/manual/html_node/DejaGnu-Tests.html>
+
+Source Code
+***********
+
+Download the latest version of 'ax_gnu_autotest.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_gnu_autotest.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_gnu_autotest.m4).
+
+License
+*******
+
+Copyright (C) 2015 Olaf Mandel <olaf@mandel.name>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
 
 
 File: autoconf-archive.info,  Node: ax_have_adns,  Next: ax_have_epoll,  Prev: ax_gnu_autotest,  Up: The Macros
@@ -193,6 +457,7 @@ Additionally, the following variables are exported:
        QT_LRELEASE
        QT_LUPDATE
        QT_DIR
+       QMAKE
 
 which respectively contain an "-I" flag pointing to the Qt include
 directory, link flags necessary to link with Qt and X, the full path to
@@ -3214,7 +3479,7 @@ modified version of the Autoconf Macro, you may extend this special
 exception to the GPL to apply to your modified version as well.
 
 
-File: autoconf-archive.info,  Node: ax_mpip,  Next: ax_need_awk,  Prev: ax_mpi,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_mpip,  Next: ax_ms_cpprest,  Prev: ax_mpi,  Up: The Macros
 
 ax_mpip
 =======
@@ -3278,7 +3543,57 @@ distribute a modified version of the Autoconf Macro, you may extend this
 special exception to the GPL to apply to your modified version as well.
 
 
-File: autoconf-archive.info,  Node: ax_need_awk,  Next: ax_normalize_path,  Prev: ax_mpip,  Up: The Macros
+File: autoconf-archive.info,  Node: ax_ms_cpprest,  Next: ax_need_awk,  Prev: ax_mpip,  Up: The Macros
+
+ax_ms_cpprest
+=============
+
+Synopsis
+********
+
+     AX_MS_CPPREST([MINIMUM-VERSION], [ACTION-IF-FOUND], [ACTION-IF-NOT-FOUND])
+
+Description
+***********
+
+Test for the Microsoft C++ Rest SDK library of a particular version (or
+newer)
+
+If no path to the installed cpprest library is given the macro searchs
+under /usr, /usr/local, /opt and /opt/local and evaluates the
+$CPPREST_ROOT environment variable.
+
+This macro calls:
+
+       AC_SUBST(cpprest_CPPFLAGS) / AC_SUBST(cpprest_LDFLAGS) /
+       AC_SUBST(cpprest_LIBS)
+
+And sets:
+
+       HAVE_MS_CPPREST
+
+Source Code
+***********
+
+Download the latest version of 'ax_ms_cpprest.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_ms_cpprest.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_ms_cpprest.m4).
+
+License
+*******
+
+Copyright (C) 2008 Thomas Porschberg <thomas@randspringer.de>
+Copyright (C) 2009 Peter Adolphs
+Copyright (C) 2021 Richard Winters <kirvedx@gmail.com>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_need_awk,  Next: ax_normalize_path,  Prev: ax_ms_cpprest,  Up: The Macros
 
 ax_need_awk
 ===========
@@ -3919,7 +4234,7 @@ file and library.  It will check both the default environment as well as
 the default Berkeley DB install location.  When found, it sets BDB_LIBS,
 BDB_CPPFLAGS, and BDB_LDFLAGS to the necessary values to add to LIBS,
 CPPFLAGS, and LDFLAGS, as well as setting BDB_VERSION to the version
-found.  HAVE_DB_H is defined also.
+found (these variables are AC_SUBST). HAVE_DB_H is defined also.
 
 The option -with-bdb-dir=DIR can be used to specify a specific Berkeley
 DB installation to use.
@@ -3943,11 +4258,6 @@ files on a system it is important to make sure the ones being used
 correspond to the same version.  Additionally, there are many different
 possible names for libdb when installed by an OS distribution, and these
 need to be checked if db.h does not correspond to libdb.
-
-When cross compiling, only header versions are verified since it would
-be difficult to check the library version.  Additionally the default
-Berkeley DB installation locations /usr/local/BerkeleyDB* are not
-searched for higher versions of the library.
 
 The format for the list of library names to search came from the Cyrus
 IMAP distribution, although they are generated dynamically here, and
@@ -3977,6 +4287,7 @@ License
 *******
 
 Copyright (C) 2008 Tim Toolan <toolan@ele.uri.edu>
+Copyright (C) 2020 Bastien Roucaries <rouca@debian.org>
 
 Copying and distribution of this file, with or without modification, are
 permitted in any medium without royalty provided the copyright notice
@@ -4707,6 +5018,7 @@ Copyright (C) 2008 Alan W. Irwin
 Copyright (C) 2008 Rafael Laboissiere <rafael@laboissiere.net>
 Copyright (C) 2008 Andrew Collier
 Copyright (C) 2011 Murray Cumming <murrayc@openismus.com>
+Copyright (C) 2021 Vincent Danjean <Vincent.Danjean@ens-lyon.org>
 
 This program is free software; you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the
@@ -6043,7 +6355,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -6104,7 +6416,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -6694,7 +7006,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -6755,7 +7067,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -7433,7 +7745,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -7494,7 +7806,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -7950,7 +8262,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -8011,7 +8323,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -8249,228 +8561,3 @@ Copying and distribution of this file, with or without modification, are
 permitted in any medium without royalty provided the copyright notice
 and this notice are preserved.  This file is offered as-is, without any
 warranty.
-
-
-File: autoconf-archive.info,  Node: ax_prog_robot,  Next: ax_prog_ruby_version,  Prev: ax_prog_python_version,  Up: The Macros
-
-ax_prog_robot
-=============
-
-Synopsis
-********
-
-     AX_PROG_ROBOT([VERSION],[ACTION-IF-TRUE],[ACTION-IF-FALSE])
-
-Description
-***********
-
-This macro searches for the "robot" command from the Robot Framework and
-sets the variable "ROBOT" to the name of the application and the
-"ROBOT_VERSION" variable to the version of the Robot Framework.  When
-robot is found sets the "HAS_ROBOT" to "yes", otherwise to "no".
-
-Example:
-
-       AX_PROG_ROBOT([3.1.0], [], [])
-
-Source Code
-***********
-
-Download the latest version of 'ax_prog_robot.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_robot.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_robot.m4).
-
-License
-*******
-
-Copyright (C) 2020, Adam Chyla <adam@chyla.org>
-
-Distributed under the terms of the BSD 3-Clause License.
-
-
-File: autoconf-archive.info,  Node: ax_prog_ruby_version,  Next: ax_prog_scala,  Prev: ax_prog_robot,  Up: The Macros
-
-ax_prog_ruby_version
-====================
-
-Synopsis
-********
-
-     AX_PROG_RUBY_VERSION([VERSION],[ACTION-IF-TRUE],[ACTION-IF-FALSE])
-
-Description
-***********
-
-Makes sure that ruby supports the version indicated.  If true the shell
-commands in ACTION-IF-TRUE are executed.  If not the shell commands in
-ACTION-IF-FALSE are run.  Note if $RUBY is not set (for example by
-running AC_CHECK_PROG or AC_PATH_PROG) the macro will fail.
-
-Example:
-
-       AC_PATH_PROG([RUBY],[ruby])
-       AC_PROG_RUBY_VERSION([1.8.0],[ ... ],[ ... ])
-
-This will check to make sure that the ruby you have supports at least
-version 1.6.0.
-
-NOTE: This macro uses the $RUBY variable to perform the check.
-AX_WITH_PROG([RUBY],[ruby],[VALUE-IF-NOT-FOUND],[PATH]) can be used to
-set that variable prior to running this macro.  The $RUBY_VERSION
-variable will be valorized with the detected version.
-
-Source Code
-***********
-
-Download the latest version of 'ax_prog_ruby_version.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_ruby_version.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_ruby_version.m4).
-
-License
-*******
-
-Copyright (C) 2009 Francesco Salvestrini <salvestrini@users.sourceforge.net>
-
-Copying and distribution of this file, with or without modification, are
-permitted in any medium without royalty provided the copyright notice
-and this notice are preserved.  This file is offered as-is, without any
-warranty.
-
-
-File: autoconf-archive.info,  Node: ax_prog_scala,  Next: ax_prog_scalac,  Prev: ax_prog_ruby_version,  Up: The Macros
-
-ax_prog_scala
-=============
-
-Synopsis
-********
-
-     AX_PROG_SCALA
-
-Description
-***********
-
-AX_PROG_SCALA will check that scala is available.  If it is SCALA will
-be set to its path and SCALA_VERSION will be set to its version.
-
-Hint: AX_COMPARE_VERSION can be used to check if SCALA_VERSION has an
-acceptable value.
-
-Source Code
-***********
-
-Download the latest version of 'ax_prog_scala.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_scala.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_scala.m4).
-
-License
-*******
-
-Copyright (C) 2013 Sveinung Kvilhaugsvik <sveinung84@users.sourceforge.net>
-
-Copying and distribution of this file, with or without modification, are
-permitted in any medium without royalty provided the copyright notice
-and this notice are preserved.  This file is offered as-is, without any
-warranty.
-
-
-File: autoconf-archive.info,  Node: ax_prog_scalac,  Next: ax_prog_scp,  Prev: ax_prog_scala,  Up: The Macros
-
-ax_prog_scalac
-==============
-
-Synopsis
-********
-
-     AX_PROG_SCALAC
-
-Description
-***********
-
-AX_PROG_SCALAC will check that a scala compiler is available, that it
-works and set SCALAC for the Makefile.
-
-AX_PROG_SCALAC will search the path for a Scala compiler.  To choose
-another compiler use the environment variable SCALAC.
-
-Source Code
-***********
-
-Download the latest version of 'ax_prog_scalac.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_scalac.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_scalac.m4).
-
-License
-*******
-
-Copyright (C) 2013 Sveinung Kvilhaugsvik <sveinung84@users.sourceforge.net>
-
-Copying and distribution of this file, with or without modification, are
-permitted in any medium without royalty provided the copyright notice
-and this notice are preserved.  This file is offered as-is, without any
-warranty.
-
-
-File: autoconf-archive.info,  Node: ax_prog_scp,  Next: ax_prog_splint,  Prev: ax_prog_scalac,  Up: The Macros
-
-ax_prog_scp
-===========
-
-Synopsis
-********
-
-     AX_PROG_SCP
-
-Description
-***********
-
-Check for the program 'scp', let script continue if exists, pops up
-error message if not.
-
-Besides checking existence, this macro also set these environment
-variables upon completion:
-
-       SCP = which scp
-
-Source Code
-***********
-
-Download the latest version of 'ax_prog_scp.m4'
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_scp.m4)
-or browse the macro's revision history
-(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_scp.m4).
-
-License
-*******
-
-Copyright (C) 2008 Gleen Salmon <gleensalmon@yahoo.com>
-
-This program is free software; you can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the
-Free Software Foundation; either version 2 of the License, or (at your
-option) any later version.
-
-This program is distributed in the hope that it will be useful, but
-WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
-Public License for more details.
-
-You should have received a copy of the GNU General Public License along
-with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-As a special exception, the respective Autoconf Macro's copyright owner
-gives unlimited permission to copy, distribute and modify the configure
-scripts that are the output of Autoconf when processing the Macro.  You
-need not follow the terms of the GNU General Public License when using
-or distributing such scripts, even though portions of the text of the
-Macro appear in them.  The GNU General Public License (GPL) does govern
-all other use of the material that constitutes the Autoconf Macro.
-
-This special exception to the GPL applies to versions of the Autoconf
-Macro released by the Autoconf Archive.  When you make and distribute a
-modified version of the Autoconf Macro, you may extend this special
-exception to the GPL to apply to your modified version as well.

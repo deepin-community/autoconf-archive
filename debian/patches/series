@@ -1,2 +1,2 @@
-0001-Revert-AX_PTHREAD-target-host.patch
-python3.10.patch
+0001-Fix-AX_HAVE_QT.patch
+0002-Fix-ax_python_devel-serial-32-fails-with-current-pyt.patch

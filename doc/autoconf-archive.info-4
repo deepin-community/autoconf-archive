@@ -1,10 +1,10 @@
-This is autoconf-archive.info, produced by makeinfo version 6.7 from
+This is autoconf-archive.info, produced by makeinfo version 6.8 from
 autoconf-archive.texi.
 
-This manual is for GNU Autoconf Archive version 2021.02.19, a collection
+This manual is for GNU Autoconf Archive version 2022.09.03, a collection
 of freely re-usable Autoconf macros.
 
-Copyright (C) 2016 Autoconf Archive Maintainers
+Copyright (C) 2022 Autoconf Archive Maintainers
 <autoconf-archive-maintainers@gnu.org>
 
 Permission is granted to copy, distribute and/or modify this document
@@ -18,6 +18,231 @@ START-INFO-DIR-ENTRY
 * Autoconf Archive: (autoconf-archive). A collection of re-usable Autoconf macros.
 END-INFO-DIR-ENTRY
 
+
+
+File: autoconf-archive.info,  Node: ax_prog_robot,  Next: ax_prog_ruby_version,  Prev: ax_prog_python_version,  Up: The Macros
+
+ax_prog_robot
+=============
+
+Synopsis
+********
+
+     AX_PROG_ROBOT([VERSION],[ACTION-IF-TRUE],[ACTION-IF-FALSE])
+
+Description
+***********
+
+This macro searches for the "robot" command from the Robot Framework and
+sets the variable "ROBOT" to the name of the application and the
+"ROBOT_VERSION" variable to the version of the Robot Framework.  When
+robot is found sets the "HAS_ROBOT" to "yes", otherwise to "no".
+
+Example:
+
+       AX_PROG_ROBOT([3.1.0], [], [])
+
+Source Code
+***********
+
+Download the latest version of 'ax_prog_robot.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_robot.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_robot.m4).
+
+License
+*******
+
+Copyright (C) 2020, Adam Chyla <adam@chyla.org>
+
+Distributed under the terms of the BSD 3-Clause License.
+
+
+File: autoconf-archive.info,  Node: ax_prog_ruby_version,  Next: ax_prog_scala,  Prev: ax_prog_robot,  Up: The Macros
+
+ax_prog_ruby_version
+====================
+
+Synopsis
+********
+
+     AX_PROG_RUBY_VERSION([VERSION],[ACTION-IF-TRUE],[ACTION-IF-FALSE])
+
+Description
+***********
+
+Makes sure that ruby supports the version indicated.  If true the shell
+commands in ACTION-IF-TRUE are executed.  If not the shell commands in
+ACTION-IF-FALSE are run.  Note if $RUBY is not set (for example by
+running AC_CHECK_PROG or AC_PATH_PROG) the macro will fail.
+
+Example:
+
+       AC_PATH_PROG([RUBY],[ruby])
+       AC_PROG_RUBY_VERSION([1.8.0],[ ... ],[ ... ])
+
+This will check to make sure that the ruby you have supports at least
+version 1.6.0.
+
+NOTE: This macro uses the $RUBY variable to perform the check.
+AX_WITH_PROG([RUBY],[ruby],[VALUE-IF-NOT-FOUND],[PATH]) can be used to
+set that variable prior to running this macro.  The $RUBY_VERSION
+variable will be valorized with the detected version.
+
+Source Code
+***********
+
+Download the latest version of 'ax_prog_ruby_version.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_ruby_version.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_ruby_version.m4).
+
+License
+*******
+
+Copyright (C) 2009 Francesco Salvestrini <salvestrini@users.sourceforge.net>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_prog_scala,  Next: ax_prog_scalac,  Prev: ax_prog_ruby_version,  Up: The Macros
+
+ax_prog_scala
+=============
+
+Synopsis
+********
+
+     AX_PROG_SCALA
+
+Description
+***********
+
+AX_PROG_SCALA will check that scala is available.  If it is SCALA will
+be set to its path and SCALA_VERSION will be set to its version.
+
+Hint: AX_COMPARE_VERSION can be used to check if SCALA_VERSION has an
+acceptable value.
+
+Source Code
+***********
+
+Download the latest version of 'ax_prog_scala.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_scala.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_scala.m4).
+
+License
+*******
+
+Copyright (C) 2013 Sveinung Kvilhaugsvik <sveinung84@users.sourceforge.net>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_prog_scalac,  Next: ax_prog_scp,  Prev: ax_prog_scala,  Up: The Macros
+
+ax_prog_scalac
+==============
+
+Synopsis
+********
+
+     AX_PROG_SCALAC
+
+Description
+***********
+
+AX_PROG_SCALAC will check that a scala compiler is available, that it
+works and set SCALAC for the Makefile.
+
+AX_PROG_SCALAC will search the path for a Scala compiler.  To choose
+another compiler use the environment variable SCALAC.
+
+Source Code
+***********
+
+Download the latest version of 'ax_prog_scalac.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_scalac.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_scalac.m4).
+
+License
+*******
+
+Copyright (C) 2013 Sveinung Kvilhaugsvik <sveinung84@users.sourceforge.net>
+
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty provided the copyright notice
+and this notice are preserved.  This file is offered as-is, without any
+warranty.
+
+
+File: autoconf-archive.info,  Node: ax_prog_scp,  Next: ax_prog_splint,  Prev: ax_prog_scalac,  Up: The Macros
+
+ax_prog_scp
+===========
+
+Synopsis
+********
+
+     AX_PROG_SCP
+
+Description
+***********
+
+Check for the program 'scp', let script continue if exists, pops up
+error message if not.
+
+Besides checking existence, this macro also set these environment
+variables upon completion:
+
+       SCP = which scp
+
+Source Code
+***********
+
+Download the latest version of 'ax_prog_scp.m4'
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=blob_plain;f=m4/ax_prog_scp.m4)
+or browse the macro's revision history
+(http://git.savannah.gnu.org/gitweb/?p=autoconf-archive.git;a=history;f=m4/ax_prog_scp.m4).
+
+License
+*******
+
+Copyright (C) 2008 Gleen Salmon <gleensalmon@yahoo.com>
+
+This program is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 2 of the License, or (at your
+option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details.
+
+You should have received a copy of the GNU General Public License along
+with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+As a special exception, the respective Autoconf Macro's copyright owner
+gives unlimited permission to copy, distribute and modify the configure
+scripts that are the output of Autoconf when processing the Macro.  You
+need not follow the terms of the GNU General Public License when using
+or distributing such scripts, even though portions of the text of the
+Macro appear in them.  The GNU General Public License (GPL) does govern
+all other use of the material that constitutes the Autoconf Macro.
+
+This special exception to the GPL applies to versions of the Autoconf
+Macro released by the Autoconf Archive.  When you make and distribute a
+modified version of the Autoconf Macro, you may extend this special
+exception to the GPL to apply to your modified version as well.
 
 
 File: autoconf-archive.info,  Node: ax_prog_splint,  Next: ax_prog_ssh,  Prev: ax_prog_scp,  Up: The Macros
@@ -171,7 +396,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -232,7 +457,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -432,7 +657,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -493,7 +718,7 @@ or browse the macro's revision history
 License
 *******
 
-Copyright (C) 2007,2009 Bogdan Drozdowski <bogdandr@op.pl>
+Copyright (C) 2007,2009,2022 Bogdan Drozdowski <bogdro@users.sourceforge.net>
 
 This program is free software: you can redistribute it and/or modify it
 under the terms of the GNU Lesser General Public License as published by
@@ -553,13 +778,13 @@ of ARG1, [int, size_t].
 
 Generic usage pattern:
 
-1) add a call in configure.in
+1) add a call in configure.ac
 
       AX_PROTOTYPE(...)
 
 2) call autoheader to see which symbols are not covered
 
-3) add the lines in acconfig.h
+3) add the lines in config.h
 
       /* Type of Nth argument of function */
       #undef FUNCTION_ARGN
@@ -568,7 +793,7 @@ Generic usage pattern:
 
 Complete example:
 
-1) configure.in
+1) configure.ac
 
       AX_PROTOTYPE(getpeername,
       [
@@ -586,10 +811,10 @@ Complete example:
 
 2) call autoheader
 
-      autoheader: Symbol `GETPEERNAME_ARG2' is not covered by ./acconfig.h
-      autoheader: Symbol `GETPEERNAME_ARG3' is not covered by ./acconfig.h
+      autoheader: Symbol `GETPEERNAME_ARG2' is not covered by ./config.h
+      autoheader: Symbol `GETPEERNAME_ARG3' is not covered by ./config.h
 
-3) acconfig.h
+3) config.h
 
       /* Type of second argument of getpeername */
       #undef GETPEERNAME_ARG2
